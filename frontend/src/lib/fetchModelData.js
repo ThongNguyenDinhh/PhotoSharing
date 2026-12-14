@@ -4,27 +4,31 @@
  * @param {string} url      The URL to issue the GET request.
  *
  */
-/**
-async function fetchModel(url) {
-  const BASE_URL = "https://6jrdhn-8081.csb.app";
+export const BASE_URL = "http://localhost:8081";
 
-  const response = await fetch(BASE_URL + url);
+async function fetchModel(url, options = {}) {
+  const response = await fetch(BASE_URL + url, {
+    ...options,
+    credentials: "include",
+  });
 
-  if (!response.ok) {
-    throw new Error("Lỗi kết nối backend: " + response.status);
+  const text = await response.text();
+
+  let data;
+
+  try {
+    data = text ? JSON.parse(text) : {};
+  } catch {
+    data = text;
   }
 
-  return response.json();
-}
+  if (!response.ok) {
+    throw new Error(
+      typeof data === "string" ? data : "Có lỗi xảy ra"
+    );
+  }
 
-export default fetchModel;
-*/
-async function fetchModel(url) {
-  const BASE_URL = "http://localhost:8081";
-
-  const response = await fetch(BASE_URL + url);
-
-  return response.json();
+  return data;
 }
 
 export default fetchModel;

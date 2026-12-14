@@ -1,32 +1,72 @@
-import React from "react";
-import { AppBar, Toolbar, Typography } from "@mui/material";
-import { useLocation } from "react-router-dom";
-import "./styles.css";
-import models from "../../modelData/models";
-/**
- * Define TopBar, a React component of Project 4.
- */
-function TopBar() {
-  const location = useLocation();
-  const parts = location.pathname.split("/");
-  const page = parts[1];
-  const userId = parts[2];
-  const user = userId ? models.userModel(userId) : null;
-  let title = "User List";
-  if (user) {
-    const name = user.first_name + " " + user.last_name;
-    if (page === "users") {
-      title = name;
+import React, { useRef } from "react";
+import { AppBar, Toolbar, Typography, Button } from "@mui/material";
+import { useNavigate } from "react-router-dom";
+
+import fetchModel from "../../lib/fetchModelData";
+
+function TopBar({ user, onLogout, onPhotoAdded }) {
+  const fileInput = useRef(null);
+  const navigate = useNavigate();
+
+  // Tải ảnh lên backend
+  async function handleUpload(event) {
+    const file = event.target.files[0];
+
+    if (!file) {
+      return;
     }
-    if (page === "photos") {
-      title = "Photos of" + name;
+
+    const formData = new FormData();
+    formData.append("photo", file);
+
+    try {
+      await fetchModel("/photos/new", {
+        method: "POST",
+        body: formData,
+      });
+
+      onPhotoAdded();
+      navigate("/photos/" + user._id);
+    } catch (error) {
+      alert(error.message);
     }
+
+    event.target.value = "";
   }
+
   return (
     <AppBar position="absolute">
       <Toolbar sx={{ justifyContent: "space-between" }}>
-        <Typography variant="h6">Nguyễn Đình Thông-B23DCAT289</Typography>
-        <Typography variant="h6">{title}</Typography>
+        <Typography variant="h6">
+          Nguyễn Đình Thông-B23DCAT289
+        </Typography>
+
+        {user ? (
+          <>
+            <Typography>Hi {user.first_name}</Typography>
+
+            <Button
+              color="inherit"
+              onClick={() => fileInput.current.click()}
+            >
+              Add Photo
+            </Button>
+
+            <input
+              ref={fileInput}
+              type="file"
+              accept="image/*"
+              hidden
+              onChange={handleUpload}
+            />
+
+            <Button color="inherit" onClick={onLogout}>
+              Logout
+            </Button>
+          </>
+        ) : (
+          <Typography>Please Login</Typography>
+        )}
       </Toolbar>
     </AppBar>
   );
